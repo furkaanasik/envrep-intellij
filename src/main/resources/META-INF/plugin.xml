@@ -1,15 +1,21 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>com.github.furkaanasik.envrepintellij</id>
-    <name>envrep-intellij</name>
+    <id>com.github.furkaanasik.envfilerunner</id>
+    <name>EnvFile Runner</name>
     <vendor>furkaanasik</vendor>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.furkaanasik.envrepintellij.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.furkaanasik.envrepintellij.startup.MyProjectActivity" />
+        <!-- Run configuration extension for .env file support -->
+        <runConfigurationExtension
+            implementation="com.github.furkaanasik.envfilerunner.extension.EnvFileRunConfigurationExtension"/>
+
+        <!-- Settings persistence service -->
+        <applicationService
+            serviceImplementation="com.github.furkaanasik.envfilerunner.settings.EnvFileSettings"/>
     </extensions>
 </idea-plugin>

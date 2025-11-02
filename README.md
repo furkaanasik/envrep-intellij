@@ -1,52 +1,171 @@
-# envrep-intellij
+# EnvFile Runner - IntelliJ Plugin
 
-![Build](https://github.com/furkaanasik/envrep-intellij/workflows/Build/badge.svg)
+![Build](https://github.com/furkaanasik/envfile-runner-intellij/workflows/Build/badge.svg)
 [![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 
-## Template ToDo list
-- [x] Create a new [IntelliJ Platform Plugin Template][template] project.
-- [ ] Get familiar with the [template documentation][template].
-- [ ] Adjust the [pluginGroup](./gradle.properties) and [pluginName](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml) and [sources package](./src/main/kotlin).
-- [ ] Adjust the plugin description in `README` (see [Tips][docs:plugin-description])
-- [ ] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
-- [ ] [Publish a plugin manually](https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate) for the first time.
-- [ ] Set the `MARKETPLACE_ID` in the above README badges. You can obtain it once the plugin is published to JetBrains Marketplace.
-- [ ] Set the [Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html?from=IJPluginTemplate) related [secrets](https://github.com/JetBrains/intellij-platform-plugin-template#environment-variables).
-- [ ] Set the [Deployment Token](https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html?from=IJPluginTemplate).
-- [ ] Click the <kbd>Watch</kbd> button on the top of the [IntelliJ Platform Plugin Template][template] to be notified about releases containing new features and fixes.
-- [ ] Configure the [CODECOV_TOKEN](https://docs.codecov.com/docs/quick-start) secret for automated test coverage reports on PRs
-
 <!-- Plugin description -->
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
+**EnvFile Runner** is an IntelliJ IDEA plugin that automatically loads environment variables from `.env` files into your Run Configurations. It supports the `${VARIABLE_NAME}` syntax for referencing values from your `.env` file, making it easy to manage environment-specific configurations.
 
-This specific section is a source for the [plugin.xml](/src/main/resources/META-INF/plugin.xml) file which will be extracted by the [Gradle](/build.gradle.kts) during the build process.
+## Features
 
-To keep everything working, do not remove `<!-- ... -->` sections. 
+- 🔧 **Seamless Integration**: Adds `.env` file support to all IntelliJ Run Configurations
+- 🔄 **Variable Replacement**: Use `${VAR_NAME}` syntax to reference values from your `.env` file
+- 💾 **Persistent Settings**: Your `.env` file selections are saved per run configuration
+- 📝 **Standard Format**: Supports standard `.env` file format (`KEY=VALUE`)
+- 🎯 **Zero Config**: Works out of the box with all run configuration types
+
+## How It Works
+
+1. Enable `.env` file support in your Run Configuration
+2. Select your `.env` file
+3. Use `${VARIABLE_NAME}` syntax in your environment variables
+4. Run your application - variables are automatically replaced!
+
+### Example
+
+**.env file:**
+```bash
+API_KEY=secret_key_12345
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+**Run Configuration Environment Variables:**
+```bash
+API_KEY=${API_KEY}
+DATABASE_URL=${DB_HOST}:${DB_PORT}
+```
+
+**Result at runtime:**
+```bash
+API_KEY=secret_key_12345
+DATABASE_URL=localhost:5432
+```
 <!-- Plugin description end -->
 
 ## Installation
 
+### From JetBrains Marketplace (Coming Soon)
+
 - Using the IDE built-in plugin system:
-  
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "envrep-intellij"</kbd> >
+
+  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "EnvFile Runner"</kbd> >
   <kbd>Install</kbd>
-  
-- Using JetBrains Marketplace:
 
-  Go to [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID) and install it by clicking the <kbd>Install to ...</kbd> button in case your IDE is running.
+### Manual Installation
 
-  You can also download the [latest release](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID/versions) from JetBrains Marketplace and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+1. Download the [latest release](https://github.com/furkaanasik/envfile-runner-intellij/releases/latest)
+2. Install it manually using <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
 
-- Manually:
+### From Source
 
-  Download the [latest release](https://github.com/furkaanasik/envrep-intellij/releases/latest) and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+```bash
+./gradlew buildPlugin
+# The plugin ZIP will be in build/distributions/
+```
 
+## Usage
+
+### Step 1: Create a .env file
+
+Create a `.env` file in your project root:
+
+```bash
+# .env
+API_KEY=your_api_key_here
+DEBUG=true
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+### Step 2: Configure Your Run Configuration
+
+1. Open **Run** > **Edit Configurations...**
+2. Select or create a run configuration
+3. In the **EnvFile Runner** section:
+   - ☑️ Check **Enable .env file**
+   - Click **Browse...** and select your `.env` file
+4. In the **Environment variables** section, add variables using the `${VAR}` syntax:
+   ```
+   API_KEY=${API_KEY}
+   DEBUG_MODE=${DEBUG}
+   DATABASE_URL=${DB_HOST}:${DB_PORT}
+   ```
+5. Click **Apply** and **OK**
+
+### Step 3: Run Your Application
+
+When you run your application, the plugin will:
+1. Load the `.env` file
+2. Replace all `${VARIABLE_NAME}` patterns with actual values
+3. Start your application with the resolved environment variables
+
+## .env File Format
+
+The plugin supports the standard `.env` file format:
+
+```bash
+# Comments start with #
+# Empty lines are ignored
+
+# Simple key-value pairs
+KEY=value
+
+# Values with special characters
+DATABASE_URL=postgresql://localhost:5432/mydb
+
+# Values with equals signs
+MATH=2+2=4
+
+# Quotes are preserved
+MESSAGE="Hello World"
+```
+
+**Important Notes:**
+- One variable per line in the format `KEY=VALUE`
+- Lines starting with `#` are treated as comments
+- Empty lines are ignored
+- Whitespace around `=` is trimmed
+- Multiline values are not supported
+
+## Examples
+
+See the `test-project/` directory for a complete working example.
+
+## Development
+
+### Building
+
+```bash
+# Build the plugin
+./gradlew buildPlugin
+
+# Run tests
+./gradlew test
+
+# Run in development IDE
+./gradlew runIde
+
+# Verify plugin compatibility
+./gradlew verifyPlugin
+```
+
+## Requirements
+
+- **IntelliJ IDEA**: 2024.1 or higher
+- **Java**: JDK 17 or higher
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## Support
+
+If you encounter any issues or have feature requests, please [open an issue](https://github.com/furkaanasik/envfile-runner-intellij/issues).
 
 ---
-Plugin based on the [IntelliJ Platform Plugin Template][template].
 
-[template]: https://github.com/JetBrains/intellij-platform-plugin-template
-[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation
+**Developed with ❤️ using Claude Code**
+
+Plugin based on the [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template).
